@@ -85,5 +85,5 @@ jobs:
           SENTRY_PROJECT: truman
           RELEASE: Truman.JobRunner@${{ steps.version.outputs.version }}
         run: |
-          npx @sentry/cli releases set-commits "$RELEASE" --auto --ignore-missing
+          npx @sentry/cli@3.8.2 releases set-commits "$RELEASE" --auto --ignore-missing
 
