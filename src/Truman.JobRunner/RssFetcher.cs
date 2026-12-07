@@ -1,6 +1,7 @@
 using System.Text;
 using System.Xml;
 using CodeHollow.FeedReader;
+using CodeHollow.FeedReader.Parser;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Sentry;
@@ -225,10 +226,10 @@ public class RssFetcher(
             {
                 return FeedReader.ReadFromByteArray(body);
             }
-            catch (XmlException)
+            catch (Exception ex) when (ex is XmlException or FeedTypeNotSupportedException)
             {
                 logger.LogWarning(
-                    "Feed {Feed} returned {ByteCount} bytes that are not XML on attempt {Attempt} of {MaxAttempts}; body starts: {BodyStart}",
+                    "Feed {Feed} returned {ByteCount} bytes that are not a readable feed on attempt {Attempt} of {MaxAttempts}; body starts: {BodyStart}",
                     feedSource.Name, body.Length, attempt, MaxAttempts, DescribeBody(body));
 
                 if (attempt == MaxAttempts)
