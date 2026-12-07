@@ -20,6 +20,7 @@
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
     <!-- Logging for NullLogger -->
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.23" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="9.0.23" />
     <!-- Logging for FakeLogger -->
     <PackageVersion Include="Microsoft.Extensions.Diagnostics.Testing" Version="9.10.0" />
     <!-- Anthropic SDK, so the chat-request shape can be asserted on the wire (match src) -->
