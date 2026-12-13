@@ -59,11 +59,13 @@ public class RssFetchTests(JobRunnerDatabaseFixture fixture) : IAsyncLifetime
         Assert.Equal(feed.Id, Assert.Single(await db.RssItems.ToListAsync()).FeedId);
     }
 
-    [Fact]
-    public async Task A_body_that_is_not_xml_is_retried_past_the_cache()
+    [Theory]
+    [InlineData("Warning: feed plugin failed in /srv/wp/feed.php on line 12")]
+    [InlineData("""{"error":"upstream unavailable"}""")]
+    public async Task A_body_that_is_not_a_feed_is_retried_past_the_cache(string body)
     {
         var http = new ScriptedHttpHandler()
-            .Then("Warning: feed plugin failed in /srv/wp/feed.php on line 12")
+            .Then(body)
             .Then(Rss("https://example.invalid/one"));
 
         await Fetcher(http).RunAsync();
@@ -74,6 +76,37 @@ public class RssFetchTests(JobRunnerDatabaseFixture fixture) : IAsyncLifetime
         Assert.Equal(2, http.Requests.Count);
         Assert.Equal(FeedUrl, http.Requests[0].AbsoluteUri);
         Assert.Contains($"{RssFetcher.CacheBusterKey}=", http.Requests[1].Query);
+    }
+
+    [Fact]
+    public async Task A_story_keeps_its_full_body_and_a_date_in_a_named_time_zone()
+    {
+        var http = new ScriptedHttpHandler().Then(
+            """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Example</title>
+            <item><title>A headline</title><link>https://example.invalid/one</link>
+            <pubDate>Mon, 07 Dec 2026 10:00:00 EST</pubDate>
+            <description>Teaser.</description><content:encoded>The whole story.</content:encoded></item>
+            </channel></rss>
+            """);
+
+        await Fetcher(http).RunAsync();
+
+        await using var db = fixture.NewContext();
+        var item = Assert.Single(await db.RssItems.ToListAsync());
+        Assert.Equal("The whole story.", item.Description);
+        Assert.Equal(new DateTimeOffset(2026, 12, 7, 15, 0, 0, TimeSpan.Zero), item.PubDate);
+    }
+
+    [Fact]
+    public async Task A_cancelled_fetch_throws_without_requesting_anything()
+    {
+        var http = new ScriptedHttpHandler();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Fetcher(http).RunAsync(new CancellationToken(canceled: true)));
+
+        Assert.Empty(http.Requests);
     }
 
     [Fact]
