@@ -8,7 +8,7 @@
     <PackageVersion Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.3" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
     <!-- Integration support -->
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
@@ -24,6 +24,6 @@
     <!-- Logging for FakeLogger -->
     <PackageVersion Include="Microsoft.Extensions.Diagnostics.Testing" Version="9.10.0" />
     <!-- Anthropic SDK, so the chat-request shape can be asserted on the wire (match src) -->
-    <PackageVersion Include="Anthropic" Version="13.18.0" />
+    <PackageVersion Include="Anthropic" Version="13.21.0" />
   </ItemGroup>
 </Project>
